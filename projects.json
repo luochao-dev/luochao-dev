@@ -1,0 +1,5 @@
+{
+  "pytorch/pytorch": "PyTorch",
+  "triton-lang/triton": "Triton",
+  "triton-lang/triton-ascend": "Triton Ascend"
+}

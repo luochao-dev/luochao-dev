@@ -1,0 +1,57 @@
+from datetime import date, timedelta
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+from xml.etree import ElementTree
+
+from activity import Event, PROJECTS, tickets, verify_repo
+from generate import generate, landed_pulls, safe_title
+
+DAY = date(2026, 1, 1)
+REPO = next(iter(PROJECTS))
+
+
+class ProfileTests(unittest.TestCase):
+    def test_public_projects_only(self):
+        for name, visibility in [(REPO, "PRIVATE"), ("other/code", "PUBLIC"), (REPO, "INTERNAL")]:
+            with self.assertRaises(ValueError):
+                verify_repo({"nameWithOwner": name, "visibility": visibility}, REPO)
+        with self.assertRaises(ValueError):
+            generate([Event("other/code", "issues", "1", "Other", DAY)], DAY)
+
+    def test_unmerged_pull_requires_matching_commit(self):
+        pr = Event(REPO, "pull", "12", "First", DAY)
+        commit = Event(REPO, "commit", "a" * 40, "First", DAY, DAY, "12")
+        other = Event("other/repo", "commit", "b" * 40, "Second", DAY, DAY, "12")
+        self.assertEqual(landed_pulls([pr, other]), [])
+        self.assertEqual(landed_pulls([pr, commit])[0].related, commit.ref)
+
+    def test_native_merge_counts_once(self):
+        pr = Event(REPO, "pull", "1", "First", DAY, DAY)
+        commit = Event(REPO, "commit", "a" * 40, "First", DAY, DAY, "1")
+        self.assertEqual(landed_pulls([pr]), [pr])
+        self.assertEqual(len(landed_pulls([pr, commit])), 1)
+
+    def test_rolling_window_and_year_archive(self):
+        events = [Event(REPO, "issues", str(i), "Title", DAY - timedelta(days=i))
+                  for i in (0, 364, 365)]
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            generate(events, DAY, root)
+            svg = ElementTree.parse(root / "assets/activity.svg")
+            self.assertEqual(len(svg.findall(".//{*}rect/{*}title")), 365)
+            self.assertIn("2 contributions", svg.find("{*}title").text)
+            self.assertTrue((root / "assets/2025.svg").is_file())
+
+    def test_incomplete_response_is_rejected(self):
+        with patch("activity.pages", return_value=[{"search": {"issueCount": 5, "nodes": []}}]):
+            with self.assertRaises(RuntimeError):
+                tickets(REPO, "pull")
+
+    def test_titles_cannot_embed_images_or_break_table(self):
+        title = safe_title("[x](https://example.com) | <img>\nheading")
+        self.assertNotIn("<img>", title)
+        self.assertNotIn("https://", title)
+        self.assertNotIn("\n", title)
+        self.assertIn(r"\|", title)
