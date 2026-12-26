@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 46" width="32" height="46">
+  <style>
+    .disc {fill:#f0f3f6} .rail {stroke:#d1d9e0} .symbol {stroke:#59636e}
+    @media (prefers-color-scheme: dark) {
+      .disc {fill:#212830} .rail {stroke:#3d444d} .symbol {stroke:#9198a1}
+    }
+  </style>
+  <path class="rail" stroke-width="2" d="M16 0v46"/>
+  <circle class="disc" cx="16" cy="18" r="16"/>
+  <g class="symbol" transform="translate(8 10)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <circle cx="8" cy="8" r="3.8"/><path d="M.8 8h3.3M12 8h3.2"/>
+  </g>
+</svg>

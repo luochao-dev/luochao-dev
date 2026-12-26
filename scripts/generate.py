@@ -2,6 +2,7 @@
 from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 from html import escape
+from itertools import groupby
 import re
 
 from activity import LOGIN, PROJECTS, ROOT, collect
@@ -14,7 +15,7 @@ ASSETS = f"https://raw.githubusercontent.com/{LOGIN}/{LOGIN}/main/assets"
 def safe_title(title):
     text = " ".join(title.split())
     text = re.sub(r"https?://\S+", "link", text)
-    return re.sub(r"([\\`*_\[\]~|])", r"\\\1", escape(text, quote=False))
+    return escape(text, quote=False)
 
 
 def landed_pulls(events):
@@ -35,6 +36,55 @@ def landed_pulls(events):
     return sorted(result, key=lambda e: (e.landed, e.url), reverse=True)
 
 
+def activity_rows(events):
+    """Use one feed entry for a landed PR and its corresponding commit."""
+    merged = landed_pulls(events)
+    shown = {pr.url for pr in merged}
+    shown.update(f"https://github.com/{pr.repo}/commit/{pr.related}" for pr in merged if pr.related)
+    rows = [(pr.landed, "merged", pr) for pr in merged]
+    rows.extend((event.day, event.kind, event) for event in events if event.url not in shown)
+    return sorted(rows, key=lambda row: (row[0], row[2].url), reverse=True)
+
+
+def activity_entry(day, kind, event):
+    action, label = {
+        "merged": ("Merged", f"PR #{event.ref}"),
+        "pull": ("Opened", f"PR #{event.ref}"),
+        "issues": ("Opened", f"issue #{event.ref}"),
+        "commit": ("Created", f"commit {event.ref[:7]}"),
+    }[kind]
+    repo = f"https://github.com/{event.repo}"
+    when = f"{day:%b}&nbsp;{day.day}"
+    if kind == "merged" and event.related:
+        when = f'<a href="{repo}/commit/{event.related}">{when}</a>'
+    return [
+        '<p>',
+        f'<img align="left" alt="" src="{ASSETS}/{kind}.svg">',
+        f'{action} <a href="{event.url}">{PROJECTS[event.repo]} {label}</a> · {when}<br>',
+        safe_title(event.title),
+        '</p>', ''
+    ]
+
+
+def timeline(events):
+    rows = activity_rows(events)
+    if not rows:
+        return []
+    lines = ["### Contribution activity", ""]
+    months = groupby(rows, key=lambda row: row[0].strftime("%B %Y"))
+    collapsed = False
+    for index, (month, entries) in enumerate(months):
+        if index == 3:
+            lines.extend(["<details>", "<summary>Show more activity</summary>", ""])
+            collapsed = True
+        lines.extend([f"##### {month}", ""])
+        for entry in entries:
+            lines.extend(activity_entry(*entry))
+    if collapsed:
+        lines.extend(["</details>", ""])
+    return lines
+
+
 def profile(events, today, earlier):
     start = today - timedelta(days=364)
     current = sum(start <= event.day <= today for event in events)
@@ -45,26 +95,7 @@ def profile(events, today, earlier):
         links, "",
         f"![{count(current, 'contribution')} from {start} to {today}]({ASSETS}/activity.svg)", "",
     ]
-    merged = landed_pulls(events)
-    if merged:
-        lines.extend(["### Merged pull requests", "",
-                      "| Landed | Project | Pull request |", "| --- | --- | --- |"])
-        for pr in merged[:6]:
-            when = str(pr.landed)
-            if pr.related:
-                when = f"[{when}](https://github.com/{pr.repo}/commit/{pr.related})"
-            lines.append(f"| {when} | {PROJECTS[pr.repo]} | [#{pr.ref}]({pr.url}) {safe_title(pr.title)} |")
-        lines.append("")
-    # Give the other work its own space instead of listing each landing twice.
-    shown = {pr.url for pr in merged[:6]}
-    shown.update(f"https://github.com/{pr.repo}/commit/{pr.related}" for pr in merged[:6] if pr.related)
-    recent = sorted((e for e in events if e.url not in shown), key=lambda e: (e.day, e.url), reverse=True)
-    if recent:
-        lines.extend(["### Other recent activity", ""])
-        for e in recent[:5]:
-            label = {"issues": "Issue #" + e.ref, "pull": "PR #" + e.ref, "commit": e.ref[:7]}[e.kind]
-            lines.append(f"- {e.day} · [{PROJECTS[e.repo]} {label}]({e.url}) · {safe_title(e.title)}")
-        lines.append("")
+    lines.extend(timeline(events))
     lines.extend(["<details>", "<summary>Contribution history and counting rules</summary>", ""])
     if earlier:
         lines.extend([" · ".join(f"[{year}]({HOME}/blob/main/assets/{year}.svg)" for year in earlier), ""])
@@ -72,8 +103,8 @@ def profile(events, today, earlier):
         "The calendar covers 365 days in UTC. It counts commits I authored on the listed projects’ "
         "default branches, pull requests I opened and issues I filed. Each event counts once. "
         "The darkest squares mark four or more events in a day.", "",
-        "The table includes GitHub merges and pull requests explicitly marked as resolved "
-        "in a default-branch commit. Linked dates point to those commits.", "",
+        "A merged pull request and its commit share one entry. Linked dates open the "
+        "default-branch commits that mark those pull requests as resolved.", "",
         f"[Daily refresh]({HOME}/actions/workflows/profile.yml) · [Projects]({HOME}/blob/main/projects.json)", "",
         "</details>", ""
     ])
