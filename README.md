@@ -4,7 +4,7 @@ I work on graph capture, TorchInductor and accelerator support for Triton kernel
 
 [PyTorch](https://github.com/pytorch/pytorch)  ·  [Triton](https://github.com/triton-lang/triton)  ·  [Triton Ascend](https://github.com/triton-lang/triton-ascend)
 
-![15 contributions from 2025-12-27 to 2026-12-26](https://raw.githubusercontent.com/luochao-dev/luochao-dev/main/assets/activity.svg)
+![Contribution calendar from 2025-12-28 to 2026-12-27](https://raw.githubusercontent.com/luochao-dev/luochao-dev/main/assets/activity.svg)
 
 ### Contribution activity
 
@@ -100,7 +100,7 @@ Opened <a href="https://github.com/pytorch/pytorch/issues/180951">PyTorch issue 
 <details>
 <summary>Contribution history and counting rules</summary>
 
-The calendar covers 365 days in UTC. It counts commits I authored on the listed projects’ default branches, pull requests I opened and issues I filed. Each event counts once. The darkest squares mark four or more events in a day.
+The calendar covers 365 days in UTC. It combines public activity with anonymous daily counts. The breakdown and timeline show only public commits, pull requests and issues. The darkest squares mark four or more events in a day.
 
 A merged pull request and its commit share one entry. Linked dates open the default-branch commits that mark those pull requests as resolved.
 

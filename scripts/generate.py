@@ -3,13 +3,29 @@ from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 from html import escape
 from itertools import groupby
+import json
+import os
 import re
 
 from activity import LOGIN, PROJECTS, ROOT, collect
-from heatmap import calendar, count
+from heatmap import calendar
 
 HOME = f"https://github.com/{LOGIN}/{LOGIN}"
 ASSETS = f"https://raw.githubusercontent.com/{LOGIN}/{LOGIN}/main/assets"
+
+
+def daily_counts(payload):
+    """Accept only a histogram. No repository metadata enters the activity feed."""
+    raw = json.loads(payload)
+    if not isinstance(raw, dict) or not raw:
+        raise ValueError("Missing daily counts")
+    counts = {}
+    for key, value in raw.items():
+        day = date.fromisoformat(key)
+        if day.isoformat() != key or type(value) is not int or value <= 0:
+            raise ValueError("Expected ISO dates and positive integer counts")
+        counts[day] = value
+    return counts
 
 
 def safe_title(title):
@@ -87,21 +103,20 @@ def timeline(events):
 
 def profile(events, today, earlier):
     start = today - timedelta(days=364)
-    current = sum(start <= event.day <= today for event in events)
     links = "  ·  ".join(f"[{name}](https://github.com/{repo})" for repo, name in PROJECTS.items())
     lines = [
         f"# {LOGIN}", "",
         "I work on graph capture, TorchInductor and accelerator support for Triton kernels.", "",
         links, "",
-        f"![{count(current, 'contribution')} from {start} to {today}]({ASSETS}/activity.svg)", "",
+        f"![Contribution calendar from {start} to {today}]({ASSETS}/activity.svg)", "",
     ]
     lines.extend(timeline(events))
     lines.extend(["<details>", "<summary>Contribution history and counting rules</summary>", ""])
     if earlier:
         lines.extend([" · ".join(f"[{year}]({HOME}/blob/main/assets/{year}.svg)" for year in earlier), ""])
     lines.extend([
-        "The calendar covers 365 days in UTC. It counts commits I authored on the listed projects’ "
-        "default branches, pull requests I opened and issues I filed. Each event counts once. "
+        "The calendar covers 365 days in UTC. It combines public activity with anonymous daily counts. "
+        "The breakdown and timeline show only public commits, pull requests and issues. "
         "The darkest squares mark four or more events in a day.", "",
         "A merged pull request and its commit share one entry. Linked dates open the "
         "default-branch commits that mark those pull requests as resolved.", "",
@@ -111,19 +126,22 @@ def profile(events, today, earlier):
     return "\n".join(lines)
 
 
-def generate(events, today, root=ROOT):
+def generate(events, today, root=ROOT, *, extra_days=None):
     if not events or any(e.repo not in PROJECTS for e in events):
         raise ValueError("Expected contributions from configured public repositories only")
     assets = root / "assets"
     assets.mkdir(exist_ok=True)
     start = today - timedelta(days=364)
-    archives = sorted({e.day.year for e in events if e.day < start}, reverse=True)
+    extra_days = extra_days or {}
+    dates = {e.day for e in events} | set(extra_days)
+    archives = sorted({day.year for day in dates if day < start}, reverse=True)
     for year in archives:
-        svg = calendar(events, date(year, 1, 1), date(year, 12, 31))
+        svg = calendar(events, date(year, 1, 1), date(year, 12, 31), extra_days)
         (assets / f"{year}.svg").write_text(svg, encoding="utf-8")
-    (assets / "activity.svg").write_text(calendar(events, start, today), encoding="utf-8")
+    (assets / "activity.svg").write_text(calendar(events, start, today, extra_days), encoding="utf-8")
     (root / "README.md").write_text(profile(events, today, archives), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    generate(collect(), datetime.now(timezone.utc).date())
+    counts = daily_counts(os.environ["ANONYMOUS_DAYS"])
+    generate(collect(), datetime.now(timezone.utc).date(), extra_days=counts)

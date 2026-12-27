@@ -6,7 +6,7 @@ from unittest.mock import patch
 from xml.etree import ElementTree
 
 from activity import Event, PROJECTS, tickets, verify_repo
-from generate import generate, landed_pulls, safe_title, timeline
+from generate import daily_counts, generate, landed_pulls, safe_title, timeline
 
 DAY = date(2026, 1, 1)
 REPO = next(iter(PROJECTS))
@@ -41,13 +41,37 @@ class ProfileTests(unittest.TestCase):
             generate(events, DAY, root)
             svg = ElementTree.parse(root / "assets/activity.svg")
             self.assertEqual(len(svg.findall(".//{*}rect/{*}title")), 365)
-            self.assertIn("2 contributions", svg.find("{*}title").text)
+            self.assertIn("2 issues", svg.find("{*}desc").text)
+            self.assertNotIn("2 contributions", (root / "assets/activity.svg").read_text())
+            self.assertNotIn("2 contributions", (root / "README.md").read_text())
             self.assertTrue((root / "assets/2025.svg").is_file())
 
     def test_incomplete_response_is_rejected(self):
         with patch("activity.pages", return_value=[{"search": {"issueCount": 5, "nodes": []}}]):
             with self.assertRaises(RuntimeError):
                 tickets(REPO, "pull")
+
+    def test_anonymous_days_change_only_calendar_cells(self):
+        event = Event(REPO, "issues", "1", "Public topic", DAY)
+        extra = daily_counts('{"2026-01-01":2,"2025-12-31":4,"2023-03-07":3}')
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            generate([event], DAY, root)
+            original = (root / "README.md").read_text()
+            generate([event], DAY, root, extra_days=extra)
+            self.assertEqual(original.split("<details>")[0], (root / "README.md").read_text().split("<details>")[0])
+            chart = (root / "assets/activity.svg").read_text()
+            self.assertIn("2026-01-01 · 3 contributions", chart)
+            self.assertIn("2025-12-31 · 4 contributions", chart)
+            self.assertIn("1 issue", chart)
+            self.assertNotIn("2023-03-07", chart)
+            self.assertIn("2023-03-07 · 3 contributions", (root / "assets/2023.svg").read_text())
+
+    def test_anonymous_input_is_strict(self):
+        for payload in ('{}', '[]', '{"repo":"other/code"}', '{"2026-01-01":true}',
+                        '{"2026-01-01":-2}', '{"2026-01-01":2,"title":"text"}'):
+            with self.assertRaises(ValueError):
+                daily_counts(payload)
 
     def test_timeline_preserves_links_and_groups_merged_commit(self):
         pr = Event(REPO, "pull", "12", "First", DAY)

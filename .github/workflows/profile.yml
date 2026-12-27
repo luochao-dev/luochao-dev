@@ -31,6 +31,7 @@ jobs:
       - name: Read public contributions
         env:
           GH_TOKEN: ${{ github.token }}
+          ANONYMOUS_DAYS: ${{ vars.ANONYMOUS_DAYS }}
         run: python3 scripts/generate.py
       - name: Publish changes
         run: |

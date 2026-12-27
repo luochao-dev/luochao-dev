@@ -7,35 +7,35 @@ def count(number, singular):
     return f"{number:,} {singular}" + ("" if number == 1 else "s")
 
 
-def calendar(events, start, end):
+def calendar(events, start, end, extra_days):
     visible = [event for event in events if start <= event.day <= end]
     days = Counter(e.day for e in visible)
+    days.update({day: n for day, n in extra_days.items() if start <= day <= end})
     kinds = Counter(e.kind for e in visible)
     summary = "   ·   ".join(count(kinds[key], label) for key, label in
                              [("commit", "commit"), ("pull", "pull request"), ("issues", "issue")])
+    if extra_days:
+        summary = "Public activity   ·   " + summary
     dates = f"{start:%b %d, %Y} – {end:%b %d, %Y}"
-    title = count(len(visible), "contribution")
     sunday = start - timedelta(days=(start.weekday() + 1) % 7)
     columns = (end - sunday).days // 7 + 1
     pitch = 809 / columns
     chart = [f"""<svg xmlns="http://www.w3.org/2000/svg" width="900" height="240" viewBox="0 0 900 240" role="img" aria-labelledby="title desc">
-<title id="title">{title} · {dates}</title>
+<title id="title">Contribution calendar · {dates}</title>
 <desc id="desc">{summary}. Each square represents one day in UTC.</desc>
 <style>
 text {{font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;fill:#506172}}
-.head {{font-size:20px;font-weight:600;fill:#182c39}}
 .stats {{font-size:14px;fill:#324e5e}}
 .bg {{fill:#ffffff;stroke:#d8e1e8}}
 .d0 {{fill:#e9eff2}} .d1 {{fill:#6acfb5}} .d2 {{fill:#20a68a}} .d3 {{fill:#0d7969}} .d4 {{fill:#075047}}
 @media (prefers-color-scheme: dark) {{
- text {{fill:#a4b6c3}} .head {{fill:#f0f6fc}} .stats {{fill:#c7d7e0}}
+ text {{fill:#a4b6c3}} .stats {{fill:#c7d7e0}}
  .bg {{fill:#0d1117;stroke:#303943}}
  .d0 {{fill:#202b35}} .d1 {{fill:#126d5f}} .d2 {{fill:#14977d}} .d3 {{fill:#39c9a5}} .d4 {{fill:#89efd0}}
 }}
 </style>
 <rect class="bg" x="0.5" y="0.5" width="899" height="239" rx="12"/>
-<text class="head" x="24" y="35">{title}</text>
-<text x="876" y="34" text-anchor="end">{dates}</text>"""]
+<text class="stats" x="24" y="32">{dates}</text>"""]
     for row, label in [(1, "Mon"), (3, "Wed"), (5, "Fri")]:
         chart.append(f'<text x="24" y="{83 + row * 15}">{label}</text>')
     for offset in range((end - start).days + 1):
