@@ -4,9 +4,17 @@ I work on graph capture, TorchInductor and accelerator support for Triton kernel
 
 [PyTorch](https://github.com/pytorch/pytorch)  ·  [Triton](https://github.com/triton-lang/triton)  ·  [Triton Ascend](https://github.com/triton-lang/triton-ascend)
 
-![Contribution calendar from 2025-12-29 to 2026-12-28](https://raw.githubusercontent.com/luochao-dev/luochao-dev/main/assets/activity.svg)
+![Contribution calendar from 2025-12-30 to 2026-12-29](https://raw.githubusercontent.com/luochao-dev/luochao-dev/main/assets/activity.svg)
 
 ### Contribution activity
+
+##### December 2026
+
+<p>
+<img align="left" alt="" src="https://raw.githubusercontent.com/luochao-dev/luochao-dev/main/assets/pull.svg">
+Opened <a href="https://github.com/pytorch/pytorch/pull/211427">PyTorch PR #211427</a> · Dec&nbsp;28<br>
+[Inductor] Preserve CPU scalars broadcast to a singleton in nested lowerings
+</p>
 
 ##### November 2026
 
@@ -29,6 +37,9 @@ Merged <a href="https://github.com/pytorch/pytorch/pull/201695">PyTorch PR #2016
 Opened <a href="https://github.com/pytorch/pytorch/issues/201694">PyTorch issue #201694</a> · Oct&nbsp;22<br>
 [Inductor] extra_options is omitted from autotune config identity and cache invalidation
 </p>
+
+<details>
+<summary>Show more activity</summary>
 
 ##### September 2026
 
@@ -55,9 +66,6 @@ Opened <a href="https://github.com/triton-lang/triton-ascend/pull/2202">Triton A
 Opened <a href="https://github.com/triton-lang/triton-ascend/issues/2201">Triton Ascend issue #2201</a> · Sep&nbsp;16<br>
 [Bug]: Ascend launcher rejects negative signed int8 scalar arguments
 </p>
-
-<details>
-<summary>Show more activity</summary>
 
 ##### August 2026
 
