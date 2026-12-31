@@ -4,15 +4,15 @@ I work on graph capture, TorchInductor and accelerator support for Triton kernel
 
 [PyTorch](https://github.com/pytorch/pytorch)  ·  [Triton](https://github.com/triton-lang/triton)  ·  [Triton Ascend](https://github.com/triton-lang/triton-ascend)
 
-![Contribution calendar from 2025-12-31 to 2026-12-30](https://raw.githubusercontent.com/luochao-dev/luochao-dev/main/assets/activity.svg)
+![Contribution calendar from 2026-01-01 to 2026-12-31](https://raw.githubusercontent.com/luochao-dev/luochao-dev/main/assets/activity.svg)
 
 ### Contribution activity
 
 ##### December 2026
 
 <p>
-<img align="left" alt="" src="https://raw.githubusercontent.com/luochao-dev/luochao-dev/main/assets/pull.svg">
-Opened <a href="https://github.com/pytorch/pytorch/pull/211427">PyTorch PR #211427</a> · Dec&nbsp;28<br>
+<img align="left" alt="" src="https://raw.githubusercontent.com/luochao-dev/luochao-dev/main/assets/merged.svg">
+Merged <a href="https://github.com/pytorch/pytorch/pull/211427">PyTorch PR #211427</a> · <a href="https://github.com/pytorch/pytorch/commit/f451d4e76f46f1dc217f85acc97e4de2096d6d43">Dec&nbsp;30</a><br>
 [Inductor] Preserve CPU scalars broadcast to a singleton in nested lowerings
 </p>
 

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="240" viewBox="0 0 900 240" role="img" aria-labelledby="title desc">
-<title id="title">Contribution calendar · Dec 31, 2025 – Dec 30, 2026</title>
-<desc id="desc">Public activity   ·   3 commits   ·   7 pull requests   ·   6 issues. Each square represents one day in UTC.</desc>
+<title id="title">Contribution calendar · Jan 01, 2026 – Dec 31, 2026</title>
+<desc id="desc">Public activity   ·   4 commits   ·   7 pull requests   ·   6 issues. Each square represents one day in UTC.</desc>
 <style>
 text {font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;fill:#506172}
 .stats {font-size:14px;fill:#324e5e}
@@ -13,11 +13,10 @@ text {font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-seri
 }
 </style>
 <rect class="bg" x="0.5" y="0.5" width="899" height="239" rx="12"/>
-<text class="stats" x="24" y="32">Dec 31, 2025 – Dec 30, 2026</text>
+<text class="stats" x="24" y="32">Jan 01, 2026 – Dec 31, 2026</text>
 <text x="24" y="98">Mon</text>
 <text x="24" y="128">Wed</text>
 <text x="24" y="158">Fri</text>
-<rect class="d0" x="69.0" y="117" width="12.5" height="12.5" rx="2.6"><title>2025-12-31 · 0 contributions</title></rect>
 <text x="69.0" y="60">Jan</text>
 <rect class="d0" x="69.0" y="132" width="12.5" height="12.5" rx="2.6"><title>2026-01-01 · 0 contributions</title></rect>
 <rect class="d0" x="69.0" y="147" width="12.5" height="12.5" rx="2.6"><title>2026-01-02 · 0 contributions</title></rect>
@@ -393,8 +392,9 @@ text {font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-seri
 <rect class="d0" x="862.7" y="72" width="12.5" height="12.5" rx="2.6"><title>2026-12-27 · 0 contributions</title></rect>
 <rect class="d1" x="862.7" y="87" width="12.5" height="12.5" rx="2.6"><title>2026-12-28 · 1 contribution</title></rect>
 <rect class="d0" x="862.7" y="102" width="12.5" height="12.5" rx="2.6"><title>2026-12-29 · 0 contributions</title></rect>
-<rect class="d0" x="862.7" y="117" width="12.5" height="12.5" rx="2.6"><title>2026-12-30 · 0 contributions</title></rect>
-<text class="stats" x="24" y="214" xml:space="preserve">Public activity   ·   3 commits   ·   7 pull requests   ·   6 issues</text>
+<rect class="d1" x="862.7" y="117" width="12.5" height="12.5" rx="2.6"><title>2026-12-30 · 1 contribution</title></rect>
+<rect class="d0" x="862.7" y="132" width="12.5" height="12.5" rx="2.6"><title>2026-12-31 · 0 contributions</title></rect>
+<text class="stats" x="24" y="214" xml:space="preserve">Public activity   ·   4 commits   ·   7 pull requests   ·   6 issues</text>
 <text x="731" y="214" text-anchor="end">Less</text>
 <rect class="d0" x="741" y="203" width="13" height="13" rx="2.6"/>
 <rect class="d1" x="759" y="203" width="13" height="13" rx="2.6"/>
