@@ -4,7 +4,7 @@ I work on graph capture, TorchInductor and accelerator support for Triton kernel
 
 [PyTorch](https://github.com/pytorch/pytorch)  ·  [Triton](https://github.com/triton-lang/triton)  ·  [Triton Ascend](https://github.com/triton-lang/triton-ascend)
 
-![Contribution calendar from 2026-01-01 to 2026-12-31](https://raw.githubusercontent.com/luochao-dev/luochao-dev/main/assets/activity.svg)
+![Contribution calendar from 2026-01-02 to 2027-01-01](https://raw.githubusercontent.com/luochao-dev/luochao-dev/main/assets/activity.svg)
 
 ### Contribution activity
 
